@@ -1,5 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Lock, RotateCcw, Scale, ShieldCheck, X } from 'lucide-react';
+import {
+  Download,
+  Heart,
+  Lock,
+  MessageSquare,
+  RotateCcw,
+  Scale,
+  Search,
+  ShieldCheck,
+  X,
+} from 'lucide-react';
 import { AgencyCabinet } from './components/AgencyCabinet';
 import { AgencyCard } from './components/AgencyCard';
 import { AgencyProfileModal } from './components/AgencyProfileModal';
@@ -8,6 +18,8 @@ import { AuthModal } from './components/AuthModal';
 import { CompareModal } from './components/CompareModal';
 import { FilterSidebar } from './components/FilterSidebar';
 import { HeroSearch } from './components/HeroSearch';
+import { HomeSections } from './components/HomeSections';
+import { InstallAppModal } from './components/InstallAppModal';
 import { MyInquiriesModal } from './components/MyInquiriesModal';
 import { Navbar } from './components/Navbar';
 import { NewYearGarland } from './components/NewYearGarland';
@@ -157,13 +169,40 @@ export function App() {
   const [durationFilter, setDurationFilter] = useState('any');
   const [sortBy, setSortBy] = useState('price-asc');
 
-  // Compare & Modals
+  // Compare, Favorites, PWA Install & Modals
   const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [favoriteIds, setFavoriteIds] = useState<string[]>(() =>
+    loadStored('norafind_favorites_v2', [])
+  );
+  const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
   const [inquiriesOpen, setInquiriesOpen] = useState(false);
+  const [installModalOpen, setInstallModalOpen] = useState(false);
+  const [deferredInstallPrompt, setDeferredInstallPrompt] = useState<Event & {
+    prompt: () => Promise<void>;
+  } | null>(null);
   const [selectedTour, setSelectedTour] = useState<Tour | null>(null);
   const [selectedAgency, setSelectedAgency] = useState<Agency | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    localStorage.setItem('norafind_favorites_v2', JSON.stringify(favoriteIds));
+  }, [favoriteIds]);
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setDeferredInstallPrompt(e as Event & { prompt: () => Promise<void> });
+    };
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
+
+  const handleToggleFavorite = (tourId: string) => {
+    setFavoriteIds((prev) =>
+      prev.includes(tourId) ? prev.filter((id) => id !== tourId) : [...prev, tourId]
+    );
+  };
 
   const resultsRef = useRef<HTMLDivElement>(null);
 
@@ -205,6 +244,7 @@ export function App() {
       if (durationFilter === 'short' && tr.durationDays > 4) return false;
       if (durationFilter === 'medium' && (tr.durationDays < 5 || tr.durationDays > 7)) return false;
       if (durationFilter === 'long' && tr.durationDays < 8) return false;
+      if (onlyFavorites && !favoriteIds.includes(tr.id)) return false;
       return true;
     });
 
@@ -215,7 +255,7 @@ export function App() {
       const agB = agencies.find((ag) => ag.id === b.agencyId)?.rating ?? 0;
       return agB - agA;
     });
-  }, [publicTours, departureCity, destination, maxBudget, category, durationFilter, sortBy, agencies]);
+  }, [publicTours, departureCity, destination, maxBudget, category, durationFilter, sortBy, agencies, onlyFavorites, favoriteIds]);
 
   const filteredAgencies = useMemo(() => {
     return approvedAgencies.filter((ag) => {
@@ -467,6 +507,7 @@ export function App() {
           setRole('tourist');
           showToast(t.authLogoutBtn);
         }}
+        onOpenInstall={() => setInstallModalOpen(true)}
         compareCount={compareIds.length}
         inquiriesCount={inquiries.length}
         pendingAdminCount={pendingAdminCount}
@@ -526,9 +567,31 @@ export function App() {
                       {viewMode === 'tours' ? filteredTours.length : filteredAgencies.length}{' '}
                       {t.resultsFound}
                     </div>
-                    <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200/60">
-                      <ShieldCheck className="h-3.5 w-3.5" />
-                      <span>{t.expiredHiddenNote}</span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {viewMode === 'tours' && (
+                        <button
+                          onClick={() => setOnlyFavorites((prev) => !prev)}
+                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold border transition cursor-pointer ${
+                            onlyFavorites
+                              ? 'bg-rose-600 text-white border-rose-600'
+                              : 'bg-white text-slate-700 border-slate-200 hover:border-rose-300'
+                          }`}
+                        >
+                          <Heart
+                            className={`h-3.5 w-3.5 ${
+                              onlyFavorites ? 'fill-white text-white' : 'text-rose-500'
+                            }`}
+                          />
+                          <span>
+                            {lang === 'ru' ? 'Избранное' : lang === 'en' ? 'Favorites' : 'Sevimlilar'} (
+                            {favoriteIds.length})
+                          </span>
+                        </button>
+                      )}
+                      <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200/60">
+                        <ShieldCheck className="h-3.5 w-3.5" />
+                        <span>{t.expiredHiddenNote}</span>
+                      </div>
                     </div>
                   </div>
 
@@ -544,7 +607,9 @@ export function App() {
                             lang={lang}
                             currency={currency}
                             isCompared={compareIds.includes(tour.id)}
+                            isFavorite={favoriteIds.includes(tour.id)}
                             onToggleCompare={handleToggleCompare}
+                            onToggleFavorite={handleToggleFavorite}
                             onOpenTour={setSelectedTour}
                             onOpenAgency={setSelectedAgency}
                             t={t}
@@ -571,6 +636,26 @@ export function App() {
                 </div>
               </div>
             </section>
+
+            <HomeSections
+              lang={lang}
+              onSelectDestination={(dest) => {
+                setDestination(dest);
+                setViewMode('tours');
+                resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+              onSubmitConsultation={(data) => {
+                addAuditLog(
+                  data.name,
+                  {
+                    uz: 'Bepul maslahat so‘rovi',
+                    ru: 'Запрос на консультацию',
+                    en: 'Consultation request',
+                  },
+                  data.phone
+                );
+              }}
+            />
           </>
         )}
 
@@ -825,21 +910,113 @@ export function App() {
         t={t}
       />
 
-      <footer className="border-t border-slate-200 bg-white py-6 px-4">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
-          <NorafindLogo variant="full" />
-          <div className="flex items-center gap-4 text-xs text-slate-500">
-            <span>© 2026 NORAFIND · {t.brandTagline}</span>
-            <button
-              onClick={handleResetDemoData}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
-            >
-              <RotateCcw className="h-3 w-3" />
-              <span>Reset Demo</span>
-            </button>
+      <InstallAppModal
+        isOpen={installModalOpen}
+        canPromptInstall={Boolean(deferredInstallPrompt)}
+        onTriggerInstall={() => {
+          if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            setDeferredInstallPrompt(null);
+          }
+        }}
+        onClose={() => setInstallModalOpen(false)}
+      />
+
+      {/* Rich Dark Footer */}
+      <footer className="bg-[#071B2E] text-slate-300 pt-10 pb-24 md:pb-8 px-4 border-t border-emerald-900/50">
+        <div className="mx-auto max-w-7xl space-y-8">
+          <div className="flex flex-wrap items-center justify-between gap-6">
+            <div className="space-y-2">
+              <div className="inline-block rounded-2xl bg-white px-3 py-1.5">
+                <NorafindLogo variant="full" />
+              </div>
+              <p className="text-xs text-slate-400 max-w-sm">{t.brandTagline}</p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {['UZCARD', 'HUMO', 'VISA', 'Mastercard', 'Naqd'].map((pay) => (
+                <span
+                  key={pay}
+                  className="rounded-xl bg-white/10 border border-white/10 px-3 py-1.5 text-[11px] font-bold text-white"
+                >
+                  {pay}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5 text-xs text-slate-400">
+            <span>© 2026–2027 NORAFIND · {t.brandTagline}</span>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => setInstallModalOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 font-bold text-white hover:bg-emerald-500 transition cursor-pointer"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>Ilovani saqlab olish</span>
+              </button>
+              <button
+                onClick={handleResetDemoData}
+                className="inline-flex items-center gap-1 rounded-xl border border-white/15 px-3 py-1.5 font-semibold text-slate-300 hover:bg-white/10 transition cursor-pointer"
+              >
+                <RotateCcw className="h-3 w-3" />
+                <span>Reset Demo</span>
+              </button>
+            </div>
           </div>
         </div>
       </footer>
+
+      {/* Mobile Bottom Navigation Bar */}
+      {role === 'tourist' && (
+        <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-md px-2 py-1.5 shadow-2xl">
+          <div className="grid grid-cols-4 gap-1 text-center text-[10px] font-bold">
+            <button
+              onClick={() => {
+                setOnlyFavorites(false);
+                resultsRef.current?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-emerald-700 cursor-pointer"
+            >
+              <Search className="h-4 w-4" />
+              <span>{t.searchBtn}</span>
+            </button>
+            <button
+              onClick={() => setCompareOpen(true)}
+              className="relative flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-slate-600 cursor-pointer"
+            >
+              <Scale className="h-4 w-4" />
+              <span>
+                {t.navCompare} {compareIds.length > 0 ? `(${compareIds.length})` : ''}
+              </span>
+            </button>
+            <button
+              onClick={() => {
+                setOnlyFavorites((prev) => !prev);
+                resultsRef.current?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className={`flex flex-col items-center gap-0.5 rounded-xl py-1.5 cursor-pointer ${
+                onlyFavorites ? 'text-rose-600' : 'text-slate-600'
+              }`}
+            >
+              <Heart className={`h-4 w-4 ${onlyFavorites ? 'fill-rose-500 text-rose-500' : ''}`} />
+              <span>
+                {lang === 'ru' ? 'Избранное' : lang === 'en' ? 'Favorites' : 'Sevimlilar'} (
+                {favoriteIds.length})
+              </span>
+            </button>
+            <button
+              onClick={() => setInquiriesOpen(true)}
+              className="flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-slate-600 cursor-pointer"
+            >
+              <MessageSquare className="h-4 w-4" />
+              <span>
+                {t.navMyInquiries.split(' ')[0]} ({inquiries.length})
+              </span>
+            </button>
+          </div>
+        </nav>
+      )}
     </div>
   );
 }

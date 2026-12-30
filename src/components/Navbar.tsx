@@ -9,6 +9,7 @@ import {
   Globe,
   LogIn,
   LogOut,
+  Download,
 } from 'lucide-react';
 import type { Language, UserAccount, UserRole } from '../types';
 import { NorafindLogo } from './NorafindLogo';
@@ -23,6 +24,7 @@ interface NavbarProps {
   currentUser: UserAccount | null;
   onOpenAuth: () => void;
   onLogout: () => void;
+  onOpenInstall: () => void;
   compareCount: number;
   inquiriesCount: number;
   pendingAdminCount: number;
@@ -42,6 +44,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   currentUser,
   onOpenAuth,
   onLogout,
+  onOpenInstall,
   compareCount,
   inquiriesCount,
   pendingAdminCount,
@@ -103,6 +106,18 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             <HelpCircle className="h-4 w-4 text-teal-600" />
             <span className="hidden lg:inline">{t.navTourReplay}</span>
+          </button>
+
+          {/* Install App (PWA) */}
+          <button
+            onClick={onOpenInstall}
+            title="Ilovani saqlab olish"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition cursor-pointer"
+          >
+            <Download className="h-4 w-4 text-emerald-700" />
+            <span className="hidden xl:inline">
+              {lang === 'ru' ? 'Скачать' : lang === 'en' ? 'Install' : 'Ilovani saqlash'}
+            </span>
           </button>
 
           {/* Currency Switcher */}

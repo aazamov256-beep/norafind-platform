@@ -4,6 +4,7 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
+  Heart,
   MapPin,
   Scale,
   Star,
@@ -18,7 +19,9 @@ interface TourCardProps {
   lang: Language;
   currency: 'USD' | 'UZS';
   isCompared: boolean;
+  isFavorite: boolean;
   onToggleCompare: (tourId: string) => void;
+  onToggleFavorite: (tourId: string) => void;
   onOpenTour: (tour: Tour) => void;
   onOpenAgency: (agency: Agency) => void;
   t: Record<string, string>;
@@ -30,7 +33,9 @@ export const TourCard: React.FC<TourCardProps> = ({
   lang,
   currency,
   isCompared,
+  isFavorite,
   onToggleCompare,
+  onToggleFavorite,
   onOpenTour,
   onOpenAgency,
   t,
@@ -68,16 +73,32 @@ export const TourCard: React.FC<TourCardProps> = ({
             {tour.departureCity} → {tour.destination}
           </span>
 
-          <span
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold shadow-xs ${
-              remainingDays <= 5
-                ? 'bg-amber-500 text-white'
-                : 'bg-emerald-600/95 text-white'
-            }`}
-          >
-            <Calendar className="h-3 w-3" />
-            {remainingDays} {t.daysLeft}
-          </span>
+          <div className="flex items-center gap-1.5">
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold shadow-xs ${
+                remainingDays <= 5
+                  ? 'bg-amber-500 text-white'
+                  : 'bg-emerald-600/95 text-white'
+              }`}
+            >
+              <Calendar className="h-3 w-3" />
+              {remainingDays} {t.daysLeft}
+            </span>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleFavorite(tour.id);
+              }}
+              aria-label="Favorite"
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-slate-600 shadow-xs hover:scale-110 transition cursor-pointer"
+            >
+              <Heart
+                className={`h-3.5 w-3.5 ${
+                  isFavorite ? 'fill-rose-500 text-rose-500' : 'text-slate-600'
+                }`}
+              />
+            </button>
+          </div>
         </div>
 
         {/* Bottom Price Overlay */}

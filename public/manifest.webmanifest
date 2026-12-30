@@ -1,0 +1,17 @@
+{
+  "name": "NORAFIND — O'zbekiston turfirmalari platformasi",
+  "short_name": "NORAFIND",
+  "description": "O'zbekiston bo'ylab litsenziyali turfirmalar va turlarni solishtirish platformasi",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#071B2E",
+  "theme_color": "#20804B",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
