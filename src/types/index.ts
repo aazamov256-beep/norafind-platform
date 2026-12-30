@@ -4,6 +4,17 @@ export type UserRole = 'tourist' | 'agency' | 'admin';
 
 export type AgencyStatus = 'approved' | 'pending' | 'rejected';
 
+export interface UserAccount {
+  id: string;
+  role: 'tourist' | 'agency';
+  name: string;
+  email: string;
+  password: string;
+  phone: string;
+  agencyId?: string;
+  createdAt: string;
+}
+
 export type LocalizedText = {
   uz: string;
   ru: string;
@@ -56,6 +67,7 @@ export interface Inquiry {
   tourId: string;
   agencyId: string;
   touristName: string;
+  touristEmail?: string;
   touristPhone: string;
   travelersCount: number;
   preferredDate: string;

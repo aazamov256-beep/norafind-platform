@@ -7,8 +7,10 @@ import {
   Building2,
   User,
   Globe,
+  LogIn,
+  LogOut,
 } from 'lucide-react';
-import type { Language, UserRole } from '../types';
+import type { Language, UserAccount, UserRole } from '../types';
 import { NorafindLogo } from './NorafindLogo';
 
 interface NavbarProps {
@@ -18,6 +20,9 @@ interface NavbarProps {
   setCurrency: (c: 'USD' | 'UZS') => void;
   role: UserRole;
   setRole: (r: UserRole) => void;
+  currentUser: UserAccount | null;
+  onOpenAuth: () => void;
+  onLogout: () => void;
   compareCount: number;
   inquiriesCount: number;
   pendingAdminCount: number;
@@ -34,6 +39,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   setCurrency,
   role,
   setRole,
+  currentUser,
+  onOpenAuth,
+  onLogout,
   compareCount,
   inquiriesCount,
   pendingAdminCount,
@@ -179,6 +187,28 @@ export const Navbar: React.FC<NavbarProps> = ({
               )}
             </button>
           </div>
+
+          {/* Auth Button / User Pill */}
+          {currentUser ? (
+            <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-bold text-emerald-900">
+              <span className="max-w-[110px] truncate">{currentUser.name}</span>
+              <button
+                onClick={onLogout}
+                title={t.authLogoutBtn}
+                className="rounded-lg p-0.5 text-emerald-700 hover:bg-emerald-200/70 transition cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={onOpenAuth}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-white shadow-xs hover:bg-emerald-800 transition cursor-pointer"
+            >
+              <LogIn className="h-3.5 w-3.5" />
+              <span>{t.authLoginBtn}</span>
+            </button>
+          )}
         </div>
       </div>
     </header>

@@ -13,7 +13,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { DESTINATIONS, FERGANA_CITIES } from '../data/mockData';
+import { DESTINATIONS, UZBEKISTAN_CITIES } from '../data/mockData';
 import type { Agency, Inquiry, Language, Tour } from '../types';
 import { addDaysToToday, formatShortDate, isTourExpired } from '../utils/helpers';
 
@@ -61,7 +61,7 @@ export const AgencyCabinet: React.FC<AgencyCabinetProps> = ({
 
   // New Tour form state
   const [titleUz, setTitleUz] = useState('');
-  const [departureCity, setDepartureCity] = useState(FERGANA_CITIES[0]);
+  const [departureCity, setDepartureCity] = useState(UZBEKISTAN_CITIES[0]);
   const [destination, setDestination] = useState(DESTINATIONS[0]);
   const [category, setCategory] = useState<Tour['category']>('city');
   const [priceUSD, setPriceUSD] = useState(550);
@@ -72,7 +72,7 @@ export const AgencyCabinet: React.FC<AgencyCabinetProps> = ({
 
   // Register Agency form state
   const [regName, setRegName] = useState('');
-  const [regCity, setRegCity] = useState(FERGANA_CITIES[0]);
+  const [regCity, setRegCity] = useState(UZBEKISTAN_CITIES[0]);
   const [regPhone, setRegPhone] = useState('+998 ');
   const [regTelegram, setRegTelegram] = useState('@');
   const [regLicenseNum, setRegLicenseNum] = useState('UZ-TOUR-');
@@ -421,7 +421,7 @@ export const AgencyCabinet: React.FC<AgencyCabinetProps> = ({
                   onChange={(e) => setDepartureCity(e.target.value)}
                   className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
                 >
-                  {FERGANA_CITIES.map((c) => (
+                  {UZBEKISTAN_CITIES.map((c) => (
                     <option key={c} value={c}>
                       {c}
                     </option>
@@ -549,7 +549,7 @@ export const AgencyCabinet: React.FC<AgencyCabinetProps> = ({
                   onChange={(e) => setRegCity(e.target.value)}
                   className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
                 >
-                  {FERGANA_CITIES.map((c) => (
+                  {UZBEKISTAN_CITIES.map((c) => (
                     <option key={c} value={c}>
                       {c}
                     </option>

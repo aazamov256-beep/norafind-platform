@@ -25,6 +25,24 @@
   animation: fadeIn 0.25s ease-out forwards;
 }
 
+@keyframes snowfall {
+  0% {
+    transform: translateY(-10px) translateX(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(220px) translateX(14px) rotate(180deg);
+  }
+  100% {
+    transform: translateY(460px) translateX(-10px) rotate(360deg);
+  }
+}
+
+.snow-flake {
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
 /* Custom subtle scrollbars */
 ::-webkit-scrollbar {
   width: 7px;

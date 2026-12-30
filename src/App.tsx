@@ -4,6 +4,7 @@ import { AgencyCabinet } from './components/AgencyCabinet';
 import { AgencyCard } from './components/AgencyCard';
 import { AgencyProfileModal } from './components/AgencyProfileModal';
 import { AdminPanel } from './components/AdminPanel';
+import { AuthModal } from './components/AuthModal';
 import { CompareModal } from './components/CompareModal';
 import { FilterSidebar } from './components/FilterSidebar';
 import { HeroSearch } from './components/HeroSearch';
@@ -30,6 +31,7 @@ import type {
   Language,
   Review,
   Tour,
+  UserAccount,
   UserRole,
 } from './types';
 import { addDaysToToday, isTourExpired } from './utils/helpers';
@@ -78,43 +80,59 @@ export function App() {
     setShowOnboarding(false);
   };
 
+  // Auth & Users (persisted in localStorage)
+  const [users, setUsers] = useState<UserAccount[]>(() =>
+    loadStored('norafind_users_v2', [])
+  );
+  const [currentUser, setCurrentUser] = useState<UserAccount | null>(() =>
+    loadStored('norafind_session_v2', null)
+  );
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+
+  useEffect(() => {
+    localStorage.setItem('norafind_users_v2', JSON.stringify(users));
+  }, [users]);
+  useEffect(() => {
+    localStorage.setItem('norafind_session_v2', JSON.stringify(currentUser));
+  }, [currentUser]);
+
   // Core Domain State (persisted in localStorage)
   const [agencies, setAgencies] = useState<Agency[]>(() =>
-    loadStored('norafind_agencies_v1', INITIAL_AGENCIES)
+    loadStored('norafind_agencies_v2', INITIAL_AGENCIES)
   );
   const [tours, setTours] = useState<Tour[]>(() =>
-    loadStored('norafind_tours_v1', INITIAL_TOURS)
+    loadStored('norafind_tours_v2', INITIAL_TOURS)
   );
   const [inquiries, setInquiries] = useState<Inquiry[]>(() =>
-    loadStored('norafind_inquiries_v1', INITIAL_INQUIRIES)
+    loadStored('norafind_inquiries_v2', INITIAL_INQUIRIES)
   );
   const [reviews, setReviews] = useState<Review[]>(() =>
-    loadStored('norafind_reviews_v1', INITIAL_REVIEWS)
+    loadStored('norafind_reviews_v2', INITIAL_REVIEWS)
   );
   const [complaints, setComplaints] = useState<Complaint[]>(() =>
-    loadStored('norafind_complaints_v1', INITIAL_COMPLAINTS)
+    loadStored('norafind_complaints_v2', INITIAL_COMPLAINTS)
   );
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>(() =>
-    loadStored('norafind_logs_v1', INITIAL_AUDIT_LOGS)
+    loadStored('norafind_logs_v2', INITIAL_AUDIT_LOGS)
   );
 
   useEffect(() => {
-    localStorage.setItem('norafind_agencies_v1', JSON.stringify(agencies));
+    localStorage.setItem('norafind_agencies_v2', JSON.stringify(agencies));
   }, [agencies]);
   useEffect(() => {
-    localStorage.setItem('norafind_tours_v1', JSON.stringify(tours));
+    localStorage.setItem('norafind_tours_v2', JSON.stringify(tours));
   }, [tours]);
   useEffect(() => {
-    localStorage.setItem('norafind_inquiries_v1', JSON.stringify(inquiries));
+    localStorage.setItem('norafind_inquiries_v2', JSON.stringify(inquiries));
   }, [inquiries]);
   useEffect(() => {
-    localStorage.setItem('norafind_reviews_v1', JSON.stringify(reviews));
+    localStorage.setItem('norafind_reviews_v2', JSON.stringify(reviews));
   }, [reviews]);
   useEffect(() => {
-    localStorage.setItem('norafind_complaints_v1', JSON.stringify(complaints));
+    localStorage.setItem('norafind_complaints_v2', JSON.stringify(complaints));
   }, [complaints]);
   useEffect(() => {
-    localStorage.setItem('norafind_logs_v1', JSON.stringify(auditLogs));
+    localStorage.setItem('norafind_logs_v2', JSON.stringify(auditLogs));
   }, [auditLogs]);
 
   const handleResetDemoData = () => {
@@ -440,6 +458,13 @@ export function App() {
         setCurrency={setCurrency}
         role={role}
         setRole={setRole}
+        currentUser={currentUser}
+        onOpenAuth={() => setAuthModalOpen(true)}
+        onLogout={() => {
+          setCurrentUser(null);
+          setRole('tourist');
+          showToast(t.authLogoutBtn);
+        }}
         compareCount={compareIds.length}
         inquiriesCount={inquiries.length}
         pendingAdminCount={pendingAdminCount}
@@ -724,6 +749,77 @@ export function App() {
       <OnboardingTour
         isOpen={showOnboarding}
         onClose={handleCloseOnboarding}
+        t={t}
+      />
+
+      <AuthModal
+        isOpen={authModalOpen}
+        users={users}
+        onClose={() => setAuthModalOpen(false)}
+        onLoginSuccess={(user) => {
+          setCurrentUser(user);
+          if (user.role === 'agency' && user.agencyId) {
+            setActiveAgencyId(user.agencyId);
+            setRole('agency');
+          } else {
+            setRole('tourist');
+          }
+          showToast(`Xush kelibsiz, ${user.name}!`);
+        }}
+        onRegisterSuccess={(data) => {
+          let newAgencyId: string | undefined;
+          if (data.role === 'agency') {
+            newAgencyId = 'ag-' + Date.now();
+            const newAg: Agency = {
+              id: newAgencyId,
+              name: data.name,
+              city: data.city || 'Toshkent',
+              description: {
+                uz: `${data.city || "O'zbekiston"} shahridagi litsenziyali turfirma.`,
+                ru: `Лицензированное турагентство в г. ${data.city || 'Узбекистан'}.`,
+                en: `Licensed travel agency in ${data.city || 'Uzbekistan'}.`,
+              },
+              licenseNumber: data.licenseNumber || 'UZ-T-NEW',
+              licenseIssuedAt: new Date().toISOString().split('T')[0],
+              licenseFileName: 'uploaded_license.pdf',
+              status: 'pending',
+              rating: 0,
+              reviewCount: 0,
+              foundedYear: 2026,
+              phone: data.phone,
+              telegram: data.telegram || '@norafind',
+              accentColor: 'from-emerald-600 to-teal-700',
+            };
+            setAgencies((prev) => [newAg, ...prev]);
+            setActiveAgencyId(newAgencyId);
+            setRole('agency');
+            addAuditLog(
+              data.name,
+              {
+                uz: "Yangi turfirma ro'yxatdan o'tdi",
+                ru: 'Зарегистрировано новое агентство',
+                en: 'New agency registered',
+              },
+              data.email
+            );
+          } else {
+            setRole('tourist');
+          }
+
+          const newUser: UserAccount = {
+            id: 'usr-' + Date.now(),
+            role: data.role,
+            name: data.name,
+            email: data.email,
+            password: data.password,
+            phone: data.phone,
+            agencyId: newAgencyId,
+            createdAt: new Date().toISOString(),
+          };
+          setUsers((prev) => [newUser, ...prev]);
+          setCurrentUser(newUser);
+          showToast(`Hisobingiz yaratildi, ${data.name}!`);
+        }}
         t={t}
       />
 
