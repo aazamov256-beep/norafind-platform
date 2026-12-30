@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Scale, ShieldCheck, X } from 'lucide-react';
+import { Lock, RotateCcw, Scale, ShieldCheck, X } from 'lucide-react';
 import { AgencyCabinet } from './components/AgencyCabinet';
 import { AgencyCard } from './components/AgencyCard';
 import { AgencyProfileModal } from './components/AgencyProfileModal';
@@ -9,6 +9,7 @@ import { FilterSidebar } from './components/FilterSidebar';
 import { HeroSearch } from './components/HeroSearch';
 import { MyInquiriesModal } from './components/MyInquiriesModal';
 import { Navbar } from './components/Navbar';
+import { NorafindLogo } from './components/NorafindLogo';
 import { OnboardingTour } from './components/OnboardingTour';
 import { TourCard } from './components/TourCard';
 import { TourDetailModal } from './components/TourDetailModal';
@@ -33,21 +34,41 @@ import type {
 } from './types';
 import { addDaysToToday, isTourExpired } from './utils/helpers';
 
+function loadStored<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 export function App() {
-  // Persisted language
+  // Persisted language & currency
   const [lang, setLang] = useState<Language>(() => {
     const saved = localStorage.getItem('norafind_lang');
     return saved === 'uz' || saved === 'ru' || saved === 'en' ? saved : 'uz';
+  });
+  const [currency, setCurrency] = useState<'USD' | 'UZS'>(() => {
+    const saved = localStorage.getItem('norafind_currency');
+    return saved === 'UZS' ? 'UZS' : 'USD';
   });
 
   useEffect(() => {
     localStorage.setItem('norafind_lang', lang);
   }, [lang]);
 
+  useEffect(() => {
+    localStorage.setItem('norafind_currency', currency);
+  }, [currency]);
+
   const t = TRANSLATIONS[lang];
 
-  // Role & Onboarding Tour
+  // Role, Admin Auth & Onboarding Tour
   const [role, setRole] = useState<UserRole>('tourist');
+  const [adminUnlocked, setAdminUnlocked] = useState(false);
+  const [adminPinInput, setAdminPinInput] = useState('');
+  const [adminPinError, setAdminPinError] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState<boolean>(() => {
     return !localStorage.getItem('norafind_tour_seen');
   });
@@ -57,13 +78,54 @@ export function App() {
     setShowOnboarding(false);
   };
 
-  // Core Domain State
-  const [agencies, setAgencies] = useState<Agency[]>(INITIAL_AGENCIES);
-  const [tours, setTours] = useState<Tour[]>(INITIAL_TOURS);
-  const [inquiries, setInquiries] = useState<Inquiry[]>(INITIAL_INQUIRIES);
-  const [reviews, setReviews] = useState<Review[]>(INITIAL_REVIEWS);
-  const [complaints, setComplaints] = useState<Complaint[]>(INITIAL_COMPLAINTS);
-  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>(INITIAL_AUDIT_LOGS);
+  // Core Domain State (persisted in localStorage)
+  const [agencies, setAgencies] = useState<Agency[]>(() =>
+    loadStored('norafind_agencies_v1', INITIAL_AGENCIES)
+  );
+  const [tours, setTours] = useState<Tour[]>(() =>
+    loadStored('norafind_tours_v1', INITIAL_TOURS)
+  );
+  const [inquiries, setInquiries] = useState<Inquiry[]>(() =>
+    loadStored('norafind_inquiries_v1', INITIAL_INQUIRIES)
+  );
+  const [reviews, setReviews] = useState<Review[]>(() =>
+    loadStored('norafind_reviews_v1', INITIAL_REVIEWS)
+  );
+  const [complaints, setComplaints] = useState<Complaint[]>(() =>
+    loadStored('norafind_complaints_v1', INITIAL_COMPLAINTS)
+  );
+  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>(() =>
+    loadStored('norafind_logs_v1', INITIAL_AUDIT_LOGS)
+  );
+
+  useEffect(() => {
+    localStorage.setItem('norafind_agencies_v1', JSON.stringify(agencies));
+  }, [agencies]);
+  useEffect(() => {
+    localStorage.setItem('norafind_tours_v1', JSON.stringify(tours));
+  }, [tours]);
+  useEffect(() => {
+    localStorage.setItem('norafind_inquiries_v1', JSON.stringify(inquiries));
+  }, [inquiries]);
+  useEffect(() => {
+    localStorage.setItem('norafind_reviews_v1', JSON.stringify(reviews));
+  }, [reviews]);
+  useEffect(() => {
+    localStorage.setItem('norafind_complaints_v1', JSON.stringify(complaints));
+  }, [complaints]);
+  useEffect(() => {
+    localStorage.setItem('norafind_logs_v1', JSON.stringify(auditLogs));
+  }, [auditLogs]);
+
+  const handleResetDemoData = () => {
+    setAgencies(INITIAL_AGENCIES);
+    setTours(INITIAL_TOURS);
+    setInquiries(INITIAL_INQUIRIES);
+    setReviews(INITIAL_REVIEWS);
+    setComplaints(INITIAL_COMPLAINTS);
+    setAuditLogs(INITIAL_AUDIT_LOGS);
+    showToast('Demo ma’lumotlar tiklandi');
+  };
 
   const [activeAgencyId, setActiveAgencyId] = useState<string>('ag-1');
 
@@ -374,6 +436,8 @@ export function App() {
       <Navbar
         lang={lang}
         setLang={setLang}
+        currency={currency}
+        setCurrency={setCurrency}
         role={role}
         setRole={setRole}
         compareCount={compareIds.length}
@@ -451,6 +515,7 @@ export function App() {
                             tour={tour}
                             agency={ag}
                             lang={lang}
+                            currency={currency}
                             isCompared={compareIds.includes(tour.id)}
                             onToggleCompare={handleToggleCompare}
                             onOpenTour={setSelectedTour}
@@ -499,7 +564,53 @@ export function App() {
           />
         )}
 
-        {role === 'admin' && (
+        {role === 'admin' && !adminUnlocked && (
+          <div className="mx-auto max-w-md px-4 py-16 animate-fadeIn">
+            <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-xl text-center space-y-4">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-emerald-400">
+                <Lock className="h-6 w-6" />
+              </div>
+              <h2 className="font-display text-xl font-extrabold text-slate-900">
+                {t.adminTitle}
+              </h2>
+              <p className="text-xs text-slate-500">
+                Demo PIN: <span className="font-mono font-bold text-slate-800">2026</span>
+              </p>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (adminPinInput.trim() === '2026') {
+                    setAdminUnlocked(true);
+                    setAdminPinError(false);
+                    setAdminPinInput('');
+                  } else {
+                    setAdminPinError(true);
+                  }
+                }}
+                className="space-y-3"
+              >
+                <input
+                  type="password"
+                  value={adminPinInput}
+                  onChange={(e) => setAdminPinInput(e.target.value)}
+                  placeholder="PIN (2026)"
+                  className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-center text-sm font-bold tracking-widest focus:border-teal-500 focus:outline-none"
+                />
+                {adminPinError && (
+                  <p className="text-xs font-semibold text-rose-600">PIN noto‘g‘ri (2026)</p>
+                )}
+                <button
+                  type="submit"
+                  className="w-full rounded-xl bg-slate-900 py-2.5 text-sm font-bold text-white hover:bg-teal-700 transition cursor-pointer"
+                >
+                  Kirish
+                </button>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {role === 'admin' && adminUnlocked && (
           <AdminPanel
             agencies={agencies}
             inquiries={inquiries}
@@ -559,6 +670,7 @@ export function App() {
         tour={selectedTour}
         agency={selectedTour ? agencies.find((a) => a.id === selectedTour.agencyId) || null : null}
         lang={lang}
+        currency={currency}
         onClose={() => setSelectedTour(null)}
         onOpenAgency={setSelectedAgency}
         onSubmitInquiry={handleSubmitInquiry}
@@ -591,6 +703,7 @@ export function App() {
         tours={comparedTours}
         agencies={agencies}
         lang={lang}
+        currency={currency}
         onClose={() => setCompareOpen(false)}
         onRemoveTour={(id) => setCompareIds((prev) => prev.filter((x) => x !== id))}
         onSelectTour={setSelectedTour}
@@ -614,8 +727,20 @@ export function App() {
         t={t}
       />
 
-      <footer className="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500">
-        © 2026 NORAFIND · {t.brandTagline}
+      <footer className="border-t border-slate-200 bg-white py-6 px-4">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
+          <NorafindLogo variant="full" />
+          <div className="flex items-center gap-4 text-xs text-slate-500">
+            <span>© 2026 NORAFIND · {t.brandTagline}</span>
+            <button
+              onClick={handleResetDemoData}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+            >
+              <RotateCcw className="h-3 w-3" />
+              <span>Reset Demo</span>
+            </button>
+          </div>
+        </div>
       </footer>
     </div>
   );

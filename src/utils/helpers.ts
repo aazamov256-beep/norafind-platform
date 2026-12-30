@@ -33,3 +33,14 @@ export function isToday(isoString: string): boolean {
   const today = new Date().toISOString().split('T')[0];
   return isoString.startsWith(today);
 }
+
+const USD_TO_UZS = 12900;
+
+export function formatPrice(usd: number, currency: 'USD' | 'UZS'): string {
+  if (currency === 'USD') {
+    return `$${usd.toLocaleString('en-US')}`;
+  }
+  const uzs = Math.round((usd * USD_TO_UZS) / 10000) * 10000;
+  return `${uzs.toLocaleString('ru-RU')} so'm`;
+}
+

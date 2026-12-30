@@ -1,12 +1,14 @@
 import React from 'react';
 import { CheckCircle2, Scale, Star, X, XCircle } from 'lucide-react';
 import type { Agency, Language, Tour } from '../types';
+import { formatPrice } from '../utils/helpers';
 
 interface CompareModalProps {
   isOpen: boolean;
   tours: Tour[];
   agencies: Agency[];
   lang: Language;
+  currency: 'USD' | 'UZS';
   onClose: () => void;
   onRemoveTour: (tourId: string) => void;
   onSelectTour: (tour: Tour) => void;
@@ -18,6 +20,7 @@ export const CompareModal: React.FC<CompareModalProps> = ({
   tours,
   agencies,
   lang,
+  currency,
   onClose,
   onRemoveTour,
   onSelectTour,
@@ -87,8 +90,8 @@ export const CompareModal: React.FC<CompareModalProps> = ({
                   <td className="p-3 font-semibold text-slate-500">{t.perPerson}</td>
                   {tours.map((tour) => (
                     <td key={tour.id} className="p-3">
-                      <span className="font-display text-2xl font-extrabold text-teal-700">
-                        ${tour.priceUSD}
+                      <span className="font-display text-xl sm:text-2xl font-extrabold text-teal-700">
+                        {formatPrice(tour.priceUSD, currency)}
                       </span>
                     </td>
                   ))}

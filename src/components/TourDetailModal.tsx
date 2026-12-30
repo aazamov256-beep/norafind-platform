@@ -11,12 +11,13 @@ import {
   XCircle,
 } from 'lucide-react';
 import type { Agency, Language, Tour } from '../types';
-import { daysUntil } from '../utils/helpers';
+import { daysUntil, formatPrice } from '../utils/helpers';
 
 interface TourDetailModalProps {
   tour: Tour | null;
   agency: Agency | null;
   lang: Language;
+  currency: 'USD' | 'UZS';
   onClose: () => void;
   onOpenAgency: (agency: Agency) => void;
   onSubmitInquiry: (data: {
@@ -35,6 +36,7 @@ export const TourDetailModal: React.FC<TourDetailModalProps> = ({
   tour,
   agency,
   lang,
+  currency,
   onClose,
   onOpenAgency,
   onSubmitInquiry,
@@ -105,8 +107,8 @@ export const TourDetailModal: React.FC<TourDetailModalProps> = ({
             </div>
 
             <div className="rounded-2xl bg-white/15 px-4 py-2.5 text-right backdrop-blur-md border border-white/20">
-              <div className="font-display text-3xl font-extrabold text-amber-300">
-                ${tour.priceUSD}
+              <div className="font-display text-2xl sm:text-3xl font-extrabold text-amber-300">
+                {formatPrice(tour.priceUSD, currency)}
               </div>
               <div className="text-[11px] font-medium text-slate-200">{t.perPerson}</div>
             </div>
@@ -205,6 +207,19 @@ export const TourDetailModal: React.FC<TourDetailModalProps> = ({
                     <span>OK!</span>
                   </div>
                   <p className="leading-relaxed">{t.inquirySentSuccess}</p>
+                  {agency.telegram && (
+                    <a
+                      href={`https://t.me/${agency.telegram.replace('@', '')}?text=${encodeURIComponent(
+                        `Assalomu alaykum! NORAFIND orqali "${tour.title[lang]}" turi bo'yicha so'rov yubordim (${travelersCount} kishi, tel: ${touristPhone}).`
+                      )}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-500 py-2.5 text-xs font-bold text-white hover:bg-sky-600 transition"
+                    >
+                      <Send className="h-3.5 w-3.5" />
+                      <span>Telegram ({agency.telegram})</span>
+                    </a>
+                  )}
                   <button
                     onClick={onClose}
                     className="w-full rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition cursor-pointer"

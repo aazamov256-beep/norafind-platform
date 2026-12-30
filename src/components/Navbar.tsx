@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  Compass,
   Scale,
   MessageSquare,
   HelpCircle,
@@ -10,10 +9,13 @@ import {
   Globe,
 } from 'lucide-react';
 import type { Language, UserRole } from '../types';
+import { NorafindLogo } from './NorafindLogo';
 
 interface NavbarProps {
   lang: Language;
   setLang: (l: Language) => void;
+  currency: 'USD' | 'UZS';
+  setCurrency: (c: 'USD' | 'UZS') => void;
   role: UserRole;
   setRole: (r: UserRole) => void;
   compareCount: number;
@@ -28,6 +30,8 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({
   lang,
   setLang,
+  currency,
+  setCurrency,
   role,
   setRole,
   compareCount,
@@ -39,29 +43,14 @@ export const Navbar: React.FC<NavbarProps> = ({
   t,
 }) => {
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
         {/* Brand */}
         <button
           onClick={() => setRole('tourist')}
-          className="flex items-center gap-2.5 text-left cursor-pointer group"
+          className="text-left cursor-pointer hover:opacity-90 transition-opacity"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-teal-600 to-emerald-600 text-white shadow-md shadow-teal-600/20 group-hover:scale-105 transition-transform">
-            <Compass className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <span className="font-display text-xl font-extrabold tracking-tight text-slate-900">
-                NORA<span className="text-teal-600">FIND</span>
-              </span>
-              <span className="hidden sm:inline-flex rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-teal-700 border border-teal-200/60">
-                Vodiy
-              </span>
-            </div>
-            <p className="hidden md:block text-[11px] font-medium text-slate-500">
-              {t.brandTagline}
-            </p>
-          </div>
+          <NorafindLogo variant="full" />
         </button>
 
         {/* Center/Right Actions */}
@@ -107,6 +96,23 @@ export const Navbar: React.FC<NavbarProps> = ({
             <HelpCircle className="h-4 w-4 text-teal-600" />
             <span className="hidden lg:inline">{t.navTourReplay}</span>
           </button>
+
+          {/* Currency Switcher */}
+          <div className="flex items-center rounded-xl border border-slate-200 bg-slate-100/80 p-0.5">
+            {(['USD', 'UZS'] as const).map((c) => (
+              <button
+                key={c}
+                onClick={() => setCurrency(c)}
+                className={`rounded-lg px-2 py-1 text-[11px] font-bold transition cursor-pointer ${
+                  currency === c
+                    ? 'bg-white text-emerald-700 shadow-xs'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                {c === 'USD' ? '$ USD' : "so'm"}
+              </button>
+            ))}
+          </div>
 
           {/* Language Switcher */}
           <div

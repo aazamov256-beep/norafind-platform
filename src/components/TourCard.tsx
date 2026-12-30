@@ -10,12 +10,13 @@ import {
   XCircle,
 } from 'lucide-react';
 import type { Agency, Language, Tour } from '../types';
-import { daysUntil } from '../utils/helpers';
+import { daysUntil, formatPrice } from '../utils/helpers';
 
 interface TourCardProps {
   tour: Tour;
   agency: Agency;
   lang: Language;
+  currency: 'USD' | 'UZS';
   isCompared: boolean;
   onToggleCompare: (tourId: string) => void;
   onOpenTour: (tour: Tour) => void;
@@ -27,6 +28,7 @@ export const TourCard: React.FC<TourCardProps> = ({
   tour,
   agency,
   lang,
+  currency,
   isCompared,
   onToggleCompare,
   onOpenTour,
@@ -83,8 +85,8 @@ export const TourCard: React.FC<TourCardProps> = ({
             </div>
           </div>
           <div className="text-right">
-            <div className="font-display text-2xl font-extrabold leading-none">
-              ${tour.priceUSD}
+            <div className="font-display text-xl sm:text-2xl font-extrabold leading-none">
+              {formatPrice(tour.priceUSD, currency)}
             </div>
             <div className="text-[10px] font-medium text-slate-200">{t.perPerson}</div>
           </div>
