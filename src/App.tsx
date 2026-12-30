@@ -10,6 +10,7 @@ import { FilterSidebar } from './components/FilterSidebar';
 import { HeroSearch } from './components/HeroSearch';
 import { MyInquiriesModal } from './components/MyInquiriesModal';
 import { Navbar } from './components/Navbar';
+import { NewYearGarland } from './components/NewYearGarland';
 import { NorafindLogo } from './components/NorafindLogo';
 import { OnboardingTour } from './components/OnboardingTour';
 import { TourCard } from './components/TourCard';
@@ -451,6 +452,7 @@ export function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
+      <NewYearGarland lang={lang} />
       <Navbar
         lang={lang}
         setLang={setLang}

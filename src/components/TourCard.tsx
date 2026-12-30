@@ -38,9 +38,19 @@ export const TourCard: React.FC<TourCardProps> = ({
   const remainingDays = daysUntil(tour.validUntil);
   const includedList = tour.included[lang];
   const excludedList = tour.excluded[lang];
+  const isNewYearSpecial =
+    tour.category === 'mountains' ||
+    tour.title.uz.toLowerCase().includes('yangi yil') ||
+    tour.title.en.toLowerCase().includes('new year');
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs hover:shadow-xl hover:border-teal-200 transition-all duration-200">
+    <article
+      className={`group flex flex-col overflow-hidden rounded-2xl border bg-white shadow-xs hover:shadow-xl transition-all duration-200 ${
+        isNewYearSpecial
+          ? 'border-amber-300/80 ring-1 ring-amber-200/50 hover:border-amber-400'
+          : 'border-slate-200/80 hover:border-teal-200'
+      }`}
+    >
       {/* Image Header */}
       <div className="relative h-48 w-full overflow-hidden bg-slate-200">
         <img

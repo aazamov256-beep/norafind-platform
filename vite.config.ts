@@ -4,6 +4,6 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: '/norafind-platform/',
+  base: process.env.GITHUB_ACTIONS ? '/norafind-platform/' : '/',
   plugins: [react(), tailwindcss()],
 })
