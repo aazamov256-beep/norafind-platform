@@ -14,6 +14,7 @@ import { AgencyCabinet } from './components/AgencyCabinet';
 import { AgencyCard } from './components/AgencyCard';
 import { AgencyProfileModal } from './components/AgencyProfileModal';
 import { AdminPanel } from './components/AdminPanel';
+import { AiAssistant } from './components/AiAssistant';
 import { AuthModal } from './components/AuthModal';
 import { CompareModal } from './components/CompareModal';
 import { FilterSidebar } from './components/FilterSidebar';
@@ -920,6 +921,16 @@ export function App() {
           }
         }}
         onClose={() => setInstallModalOpen(false)}
+      />
+
+      <AiAssistant
+        tours={tours}
+        agencies={agencies}
+        lang={lang}
+        currency={currency}
+        onOpenTour={setSelectedTour}
+        onOpenInstall={() => setInstallModalOpen(true)}
+        onOpenAuth={() => setAuthModalOpen(true)}
       />
 
       {/* Rich Dark Footer */}
