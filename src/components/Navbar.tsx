@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   Building2,
   ChevronRight,
-  Coins,
   Download,
   Globe,
   HelpCircle,
@@ -132,8 +131,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md shadow-[0_1px_12px_rgba(15,23,42,0.04)]">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6">
           {/* Left: Brand */}
           <button
             onClick={() => setRole('tourist')}
@@ -142,22 +141,39 @@ export const Navbar: React.FC<NavbarProps> = ({
             <NorafindLogo variant="full" />
           </button>
 
-          {/* Right: ONLY Language + Login + 3-line Menu */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
-            {/* Language Switcher */}
+          {/* Right: Currency + Language + Login + 3-line Menu */}
+          <div className="flex items-center gap-1.5 sm:gap-2.5">
+            {/* Currency Pill */}
+            <div className="flex items-center rounded-full border border-slate-200/90 bg-slate-100/90 p-0.5 shadow-2xs">
+              {(['USD', 'UZS'] as const).map((c) => (
+                <button
+                  key={c}
+                  onClick={() => setCurrency(c)}
+                  className={`rounded-full px-2 sm:px-2.5 py-1 text-[11px] font-bold transition-all cursor-pointer ${
+                    currency === c
+                      ? 'bg-white text-emerald-700 shadow-xs'
+                      : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  {c === 'USD' ? '$ USD' : "so'm"}
+                </button>
+              ))}
+            </div>
+
+            {/* Language Pill */}
             <div
               data-tour="lang-switcher"
-              className="flex items-center rounded-xl border border-slate-200 bg-slate-100/80 p-0.5"
+              className="flex items-center rounded-full border border-slate-200/90 bg-slate-100/90 p-0.5 shadow-2xs"
             >
-              <Globe className="ml-1.5 mr-0.5 hidden sm:block h-3.5 w-3.5 text-slate-400" />
+              <Globe className="ml-2 mr-0.5 hidden md:block h-3.5 w-3.5 text-slate-400" />
               {(['uz', 'ru', 'en'] as Language[]).map((l) => (
                 <button
                   key={l}
                   onClick={() => setLang(l)}
-                  className={`rounded-lg px-2 py-1 text-[11px] sm:text-xs font-bold uppercase transition cursor-pointer ${
+                  className={`rounded-full px-2 sm:px-2.5 py-1 text-[11px] font-bold uppercase transition-all cursor-pointer ${
                     lang === l
-                      ? 'bg-white text-emerald-700 shadow-xs'
-                      : 'text-slate-500 hover:text-slate-800'
+                      ? 'bg-slate-900 text-white shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   {l}
@@ -167,12 +183,12 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             {/* Auth Button / User Pill */}
             {currentUser ? (
-              <div className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-bold text-emerald-900">
-                <span className="max-w-[90px] sm:max-w-[120px] truncate">{currentUser.name}</span>
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 pl-3 pr-1.5 py-1 text-xs font-bold text-emerald-900 shadow-2xs">
+                <span className="max-w-[76px] sm:max-w-[120px] truncate">{currentUser.name}</span>
                 <button
                   onClick={onLogout}
                   title={t.authLogoutBtn}
-                  className="rounded-lg p-0.5 text-emerald-700 hover:bg-emerald-200/70 transition cursor-pointer"
+                  className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-emerald-700 hover:bg-emerald-100 transition cursor-pointer shadow-2xs"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                 </button>
@@ -180,7 +196,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             ) : (
               <button
                 onClick={onOpenAuth}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-white shadow-xs hover:bg-emerald-800 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-emerald-600 to-teal-700 px-3.5 py-2 text-xs font-bold text-white shadow-sm shadow-emerald-700/20 hover:from-emerald-700 hover:to-teal-800 transition-all cursor-pointer"
               >
                 <LogIn className="h-3.5 w-3.5" />
                 <span>{t.authLoginBtn}</span>
@@ -192,11 +208,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               data-tour="role-switcher"
               onClick={() => setDrawerOpen(true)}
               aria-label="Menu"
-              className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+              className="relative flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-2xs hover:bg-slate-50 hover:border-slate-300 transition cursor-pointer"
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-4.5 w-4.5" />
               {pendingAdminCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">
+                <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">
                   {pendingAdminCount}
                 </span>
               )}
@@ -205,13 +221,10 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </header>
 
-      {/* Slide-over Sidebar Drawer (inspired by clean Vercel sidebar) */}
+      {/* Slide-over Sidebar Drawer */}
       {drawerOpen && (
         <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/45 backdrop-blur-xs">
-          <div
-            className="flex-1"
-            onClick={() => setDrawerOpen(false)}
-          />
+          <div className="flex-1" onClick={() => setDrawerOpen(false)} />
           <aside className="flex h-full w-80 max-w-[88vw] flex-col bg-white shadow-2xl border-l border-slate-200 animate-fadeIn">
             {/* Drawer Header */}
             <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3.5">
@@ -236,7 +249,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             </div>
 
-            {/* Search Input inside Drawer (like "Topish") */}
+            {/* Search Input inside Drawer */}
             <div className="px-4 pt-3 pb-2">
               <div className="relative">
                 <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
@@ -308,29 +321,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </span>
                   </button>
                 ))}
-
-                {/* Currency Switcher Row */}
-                <div className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600">
-                  <span className="flex items-center gap-3">
-                    <Coins className="h-4 w-4 text-slate-400" />
-                    <span>{lang === 'ru' ? 'Валюта' : lang === 'en' ? 'Currency' : 'Valyuta'}</span>
-                  </span>
-                  <div className="flex items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5">
-                    {(['USD', 'UZS'] as const).map((c) => (
-                      <button
-                        key={c}
-                        onClick={() => setCurrency(c)}
-                        className={`rounded-md px-2 py-0.5 text-[11px] font-bold transition cursor-pointer ${
-                          currency === c
-                            ? 'bg-white text-emerald-700 shadow-xs'
-                            : 'text-slate-500'
-                        }`}
-                      >
-                        {c === 'USD' ? '$ USD' : "so'm"}
-                      </button>
-                    ))}
-                  </div>
-                </div>
               </div>
             </div>
           </aside>
